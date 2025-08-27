@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Viewer - Управление WebSocket подключениями</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Admin Viewer</h1>
+            <div class="user-info">
+                <span>Пользователь: {{ username }}</span>
+                <form action="/api/logout" method="post" style="display: inline;">
+                    <button type="submit" class="btn-logout">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="controls">
+                <div class="input-group">
+                    <input type="text" id="wsName" placeholder="Название (напр. Насос№7831_С)" value="">
+                    <input type="text" id="wsUrl" placeholder="ws://asmotors1:8001/ws/stream" 
+                           value="ws://asmotors1:8001/ws/stream">
+                    <button id="btnAdd" class="btn-primary">Добавить подключение</button>
+                </div>
+                <div class="button-group">
+                    <button id="btnRefresh" class="btn-secondary">Обновить список</button>
+                    <button id="viewDataBtn" class="btn-secondary">Просмотр данных</button>
+                    <button id="debugBtn" class="btn-secondary">Отладка</button>
+                </div>
+            </div>
+
+            
+
+            <div id="connections" class="connections-grid">
+                <!-- Подключения будут добавлены динамически -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для просмотра данных -->
+    <div id="dataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Просмотр сохраненных данных</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="data-controls">
+                    <select id="connectionFilter">
+                        <option value="">Все подключения</option>
+                    </select>
+                    <button id="clearAllData" class="btn-danger">Очистить все данные</button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ID подключения</th>
+                                <th>URL сервера</th>
+                                <th>Дата получения</th>
+                                <th>Данные</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable">
+                            <!-- Данные будут загружены динамически -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

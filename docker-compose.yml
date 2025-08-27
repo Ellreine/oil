@@ -1,0 +1,77 @@
+services:
+  # PostgreSQL база данных
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: oil_admin
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  # Админ сервис
+  admin:
+    build: ./admin
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./admin:/app
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/oil_admin
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - asmotors1
+      - asmotors2
+
+  # Первый asmotors сервис
+  asmotors1:
+    build: ./asmotors1
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./asmotors1:/app
+      - ./Data_Set_main:/app/Data_Set_main
+    environment:
+      - STREAM_FILE=/app/Data_Set_main/current_1.csv
+      - SAMPLE_RATE_HZ=25600
+      - STREAM_HAS_HEADER=true
+      - STREAM_DELIMITER=,
+      - ACCESS_KEY=oil2024
+    restart: unless-stopped
+
+  # Второй asmotors сервис
+  asmotors2:
+    build: ./asmotors2
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./asmotors2:/app
+      - ./Data_Set_main:/app/Data_Set_main
+    environment:
+      - STREAM_FILE=/app/Data_Set_main/current_1.csv
+      - SAMPLE_RATE_HZ=25600
+      - STREAM_HAS_HEADER=true
+      - STREAM_DELIMITER=,
+      - ACCESS_KEY=oil2025
+    restart: unless-stopped
+
+  # ML сервис
+  ml:
+    build: ./ml_scripts/ready/ml_service
+    ports:
+      - "8010:8010"
+    environment:
+      - MODELS_DIR=/models
+      - DATASET_CSV_PATH=/app/Data_Set_main/current_1.csv
+    volumes:
+      - ml_models:/models
+      - ./Data_Set_main:/app/Data_Set_main
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  ml_models:
